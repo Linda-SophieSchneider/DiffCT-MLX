@@ -19,10 +19,12 @@ _TINY_STR = "1e-20f"
 # ============================================================================
 
 _CONE_3D_FORWARD_SOURCE = """
-    // Thread position: (iview, iu, iv)
-    uint iview = thread_position_in_grid.x;
+    // Thread position: (iv, iu, iview)
+    // Threads that run together are neighbours along x: the first index is the one
+    // whose neighbours read neighbouring memory.
+    uint iv    = thread_position_in_grid.x;
     uint iu    = thread_position_in_grid.y;
-    uint iv    = thread_position_in_grid.z;
+    uint iview = thread_position_in_grid.z;
 
     // Read scalar parameters
     int n_views = params[0];
@@ -201,10 +203,12 @@ cone_3d_forward_kernel = mx.fast.metal_kernel(
 # ============================================================================
 
 _CONE_3D_BACKWARD_SOURCE = """
-    // Thread position: (iview, iu, iv)
-    uint iview = thread_position_in_grid.x;
+    // Thread position: (iv, iu, iview)
+    // Threads that run together are neighbours along x: the first index is the one
+    // whose neighbours read neighbouring memory.
+    uint iv    = thread_position_in_grid.x;
     uint iu    = thread_position_in_grid.y;
-    uint iv    = thread_position_in_grid.z;
+    uint iview = thread_position_in_grid.z;
 
     // Read scalar parameters
     int n_views = params[0];
@@ -367,10 +371,12 @@ cone_3d_backward_kernel = mx.fast.metal_kernel(
 # ============================================================================
 
 _CONE_3D_FOOTPRINT_FORWARD_SOURCE = """
-    // Thread position: (iview, iy, iz)
-    uint iview = thread_position_in_grid.x;
+    // Thread position: (iz, iy, iview)
+    // Threads that run together are neighbours along x: the first index is the one
+    // whose neighbours read neighbouring memory.
+    uint iz    = thread_position_in_grid.x;
     uint iy    = thread_position_in_grid.y;
-    uint iz    = thread_position_in_grid.z;
+    uint iview = thread_position_in_grid.z;
 
     int n_views = params[0];
     int n_u     = params[1];
@@ -530,10 +536,12 @@ cone_3d_footprint_forward_kernel = mx.fast.metal_kernel(
 )
 
 _CONE_3D_FOOTPRINT_BACKWARD_SOURCE = """
-    // Thread position: (ix, iy, iz)
-    uint ix = thread_position_in_grid.x;
+    // Thread position: (iz, iy, ix)
+    // Threads that run together are neighbours along x: the first index is the one
+    // whose neighbours read neighbouring memory.
+    uint iz = thread_position_in_grid.x;
     uint iy = thread_position_in_grid.y;
-    uint iz = thread_position_in_grid.z;
+    uint ix = thread_position_in_grid.z;
 
     int n_views = params[0];
     int n_u     = params[1];

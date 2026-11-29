@@ -9,6 +9,17 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Metal dispatch order** for the parallel, fan and cone Siddon kernels
+  (forward and adjoint), the three footprint forward kernels and the cone
+  footprint adjoint. The view index is now the slowest grid dimension, so
+  threads that run together are neighbouring detector pixels or voxels and
+  read neighbouring memory. On an M1 Pro the cone kernels are 4.4x to 8.4x
+  faster at 256^3 (footprint adjoint 1.1x) and the 2D kernels 1.1x to 1.6x at
+  1024^2. Outputs change by at most 4e-6 relative (summation order). The 2D
+  footprint adjoints and the geometry-gradient kernels keep their order.
+
 ## [3.2.0] - 2026-11-25
 
 ### Added

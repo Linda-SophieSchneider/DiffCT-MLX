@@ -62,3 +62,9 @@ def _grid_3d(n1, n2, n3):
     )
     threadgroup = (tg[0], tg[1], tg[2])
     return grid, threadgroup
+
+
+def _round_grid(sizes, tg):
+    """Round a dispatch grid up to whole thread groups of shape `tg` (2D grids get a third dimension of 1)."""
+    grid = tuple(-(-n // t) * t for n, t in zip(sizes, tg))
+    return grid + (1,) * (3 - len(grid)), tuple(tg) + (1,) * (3 - len(tg))

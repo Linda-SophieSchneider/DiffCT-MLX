@@ -12,7 +12,7 @@ import numpy as np
 import mlx.core as mx
 
 from .constants import _MX_DTYPE
-from .utils import _grid_2d, _grid_3d
+from .utils import _grid_2d, _grid_3d, _round_grid
 from .kernels import (
     parallel_2d_forward_kernel,
     parallel_2d_backward_kernel,
@@ -147,7 +147,7 @@ def _parallel_forward_impl(image, ray_dir, det_origin, det_u_vec,
         float(voxel_spacing),
     )
 
-    grid, tg = _grid_2d(n_ang, n_det)
+    grid, tg = _round_grid((n_det, n_ang), (16, 16))
 
     outputs = parallel_2d_forward_kernel(
         inputs=[image, ray_dir, det_origin, det_u_vec, params, fparams],
@@ -184,7 +184,7 @@ def _parallel_backward_impl(sinogram, ray_dir, det_origin, det_u_vec,
         float(voxel_spacing),
     )
 
-    grid, tg = _grid_2d(n_ang, n_det)
+    grid, tg = _round_grid((n_det, n_ang), (16, 16))
 
     outputs = parallel_2d_backward_kernel(
         inputs=[sinogram, ray_dir, det_origin, det_u_vec, params, fparams],
@@ -221,7 +221,7 @@ def _parallel_forward_footprint_impl(image, ray_dir, det_origin, det_u_vec,
         cy,
         float(voxel_spacing),
     )
-    grid, tg = _grid_2d(n_ang, Ny)
+    grid, tg = _round_grid((Ny, n_ang), (16, 16))
 
     outputs = parallel_2d_footprint_forward_kernel(
         inputs=[image, ray_dir, det_origin, det_u_vec, params, fparams],
@@ -494,7 +494,7 @@ def _fan_forward_impl(image, src_pos, det_center, det_u_vec,
     params = mx.array([n_ang, n_det, Nx, Ny], dtype=mx.int32)
     fparams = mx.array([detector_spacing, cx, cy, voxel_spacing], dtype=mx.float32)
 
-    grid, tg = _grid_2d(n_ang, n_det)
+    grid, tg = _round_grid((n_det, n_ang), (16, 16))
 
     outputs = fan_2d_forward_kernel(
         inputs=[image, src_pos, det_center, det_u_vec, params, fparams],
@@ -523,7 +523,7 @@ def _fan_backward_impl(sinogram, src_pos, det_center, det_u_vec,
     params = mx.array([n_ang, n_det, Nx, Ny], dtype=mx.int32)
     fparams = mx.array([detector_spacing, cx, cy, voxel_spacing], dtype=mx.float32)
 
-    grid, tg = _grid_2d(n_ang, n_det)
+    grid, tg = _round_grid((n_det, n_ang), (16, 16))
 
     outputs = fan_2d_backward_kernel(
         inputs=[sinogram, src_pos, det_center, det_u_vec, params, fparams],
@@ -560,7 +560,7 @@ def _fan_forward_footprint_impl(image, src_pos, det_center, det_u_vec,
         cy,
         float(voxel_spacing),
     )
-    grid, tg = _grid_2d(n_ang, Ny)
+    grid, tg = _round_grid((Ny, n_ang), (16, 16))
 
     outputs = fan_2d_footprint_forward_kernel(
         inputs=[image, src_pos, det_center, det_u_vec, params, fparams],
@@ -884,7 +884,7 @@ def _cone_forward_impl(volume, src_pos, det_center, det_u_vec, det_v_vec,
         float(voxel_spacing),
     )
 
-    grid, tg = _grid_3d(n_views, n_u, n_v)
+    grid, tg = _round_grid((n_v, n_u, n_views), (32, 1, 1))
 
     outputs = cone_3d_forward_kernel(
         inputs=[volume_perm, src_pos, det_center, det_u_vec, det_v_vec, params, fparams],
@@ -927,7 +927,7 @@ def _cone_backward_impl(sinogram, src_pos, det_center, det_u_vec, det_v_vec,
         float(voxel_spacing),
     )
 
-    grid, tg = _grid_3d(n_views, n_u, n_v)
+    grid, tg = _round_grid((n_v, n_u, n_views), (32, 1, 1))
 
     outputs = cone_3d_backward_kernel(
         inputs=[sinogram, src_pos, det_center, det_u_vec, det_v_vec, params, fparams],
@@ -1030,7 +1030,7 @@ def _cone_forward_footprint_impl(volume, src_pos, det_center, det_u_vec, det_v_v
         float(voxel_spacing),
     )
 
-    grid, tg = _grid_3d(n_views, Ny, Nz)
+    grid, tg = _round_grid((Nz, Ny, n_views), (32, 1, 1))
 
     outputs = cone_3d_footprint_forward_kernel(
         inputs=[volume_perm, src_pos, det_center, det_u_vec, det_v_vec, params, fparams],
@@ -1102,7 +1102,7 @@ def _cone_backward_footprint_impl(sinogram, src_pos, det_center, det_u_vec, det_
         )
         return outputs[0] * float(voxel_spacing)
 
-    grid, tg = _grid_3d(Nx, Ny, Nz)
+    grid, tg = _round_grid((Nz, Ny, Nx), (32, 1, 1))
 
     outputs = cone_3d_footprint_backward_kernel(
         inputs=[sinogram, src_pos, det_center, det_u_vec, det_v_vec, params, fparams],

@@ -19,9 +19,11 @@ _TINY_STR = "1e-20f"
 # ============================================================================
 
 _FAN_2D_FORWARD_SOURCE = """
-    // Thread position: (iang, idet)
-    uint iang = thread_position_in_grid.x;
-    uint idet = thread_position_in_grid.y;
+    // Thread position: (idet, iang)
+    // Threads that run together are neighbours along x: the first index is the one
+    // whose neighbours read neighbouring memory.
+    uint idet = thread_position_in_grid.x;
+    uint iang = thread_position_in_grid.y;
 
     // Read scalar parameters
     int n_ang = params[0];
@@ -162,9 +164,11 @@ fan_2d_forward_kernel = mx.fast.metal_kernel(
 # ============================================================================
 
 _FAN_2D_BACKWARD_SOURCE = """
-    // Thread position: (iang, idet)
-    uint iang = thread_position_in_grid.x;
-    uint idet = thread_position_in_grid.y;
+    // Thread position: (idet, iang)
+    // Threads that run together are neighbours along x: the first index is the one
+    // whose neighbours read neighbouring memory.
+    uint idet = thread_position_in_grid.x;
+    uint iang = thread_position_in_grid.y;
 
     // Read scalar parameters
     int n_ang = params[0];
@@ -292,9 +296,11 @@ fan_2d_backward_kernel = mx.fast.metal_kernel(
 # ============================================================================
 
 _FAN_2D_FOOTPRINT_FORWARD_SOURCE = """
-    // Thread position: (iang, iy)
-    uint iang = thread_position_in_grid.x;
-    uint iy   = thread_position_in_grid.y;
+    // Thread position: (iy, iang)
+    // Threads that run together are neighbours along x: the first index is the one
+    // whose neighbours read neighbouring memory.
+    uint iy   = thread_position_in_grid.x;
+    uint iang = thread_position_in_grid.y;
 
     int n_ang = params[0];
     int n_det = params[1];
